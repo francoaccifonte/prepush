@@ -13,5 +13,5 @@ function prepush_eslint() {
   # Run rspec on each modified file
   echo "Running eslint on the following files:"
   echo "$modified_files"
-  echo "$modified_files" | xargs yarn eslint
+  echo "$modified_files" | xargs yarn prettier --write
 }

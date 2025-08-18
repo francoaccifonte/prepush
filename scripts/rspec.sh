@@ -3,7 +3,12 @@ function prepush_rspec() {
   default_main_name="main"
   main_branch=$(git rev-parse --abbrev-ref origin/HEAD 2>/dev/null | sed 's|^origin/||')
   main_branch=${main_branch:-$default_main_name}
-  modified_files=$(git diff --name-status "$main_branch" -- '*_spec.rb' | awk '$1 != "D" {print $2}')
+  merge_base=$(git merge-base "$main_branch" HEAD)
+  modified_files=$(git diff --name-status "$merge_base" -- '*_spec.rb' | awk '$1 != "D" {print $2}')
+  
+  if [[ -n "$modified_files" ]]; then
+    modified_files="spec/services/flag_evaluation/enforce_dsl_for_new_flags_definitions_spec.rb"$'\n'"$modified_files"
+  fi
 
   if [[ -z "$modified_files" ]]; then
     echo "No modified Ruby files detected."
