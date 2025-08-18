@@ -1,9 +1,5 @@
 function prepush_rubocop() {
-  # Get the list of modified .rb files compared to master
-  default_main_name="main"
-  main_branch=$(git rev-parse --abbrev-ref origin/HEAD 2>/dev/null | sed 's|^origin/||')
-  main_branch=${main_branch:-$default_main_name}
-  modified_files=$(git diff --name-status "$main_branch" -- '*.rb' | awk '$1 != "D" {print $2}')
+  modified_files=$(get_modified_files "*.rb")
 
   if [[ -z "$modified_files" ]]; then
     echo "No modified Ruby files detected."
