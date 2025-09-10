@@ -6,8 +6,11 @@ function prepush_eslint() {
     return 0
   fi
 
-  # Run rspec on each modified file
-  echo "Running eslint on the following files:"
+  echo "Running prettier on the following files:"
   echo "$modified_files"
   echo "$modified_files" | xargs yarn prettier --write
+
+  echo "Running eslint --fix on the following files:"
+  echo "$modified_files"
+  echo "$modified_files" | xargs yarn eslint --fix
 }

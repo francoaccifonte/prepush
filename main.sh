@@ -17,3 +17,13 @@ function prepush() {
   prepush_eslint
   prepush_jest
 }
+
+function safepush() {
+  prepush
+  if [ $? -eq 0 ]; then
+    git push
+  else
+    echo "Prepush checks failed. Not pushing."
+    return 1
+  fi
+}
