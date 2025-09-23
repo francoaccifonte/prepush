@@ -21,7 +21,12 @@ function prepush() {
 function safepush() {
   prepush
   if [ $? -eq 0 ]; then
-    git push
+    if [ -n "$(git status --porcelain)" ]; then
+      echo "There are uncommitted or unstaged changes. Please commit them before pushing."
+      return 1
+    else
+      git push
+    fi
   else
     echo "Prepush checks failed. Not pushing."
     return 1

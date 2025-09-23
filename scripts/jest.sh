@@ -6,8 +6,7 @@ function prepush_jest() {
     return 0
   fi
 
-  # Run rspec on each modified file
-  echo "Running rspec on the following files:"
+  echo "Running jest on the following files:"
   echo "$modified_files"
-  echo "$modified_files" | xargs yarn jest
+  echo "$modified_files" | xargs yarn jest "$@"
 }
