@@ -12,10 +12,12 @@ source /Users/francoaccifonte/hcp/prepush/scripts/eslint.sh
 source /Users/francoaccifonte/hcp/prepush/scripts/jest.sh
 
 function prepush() {
-  prepush_rspec
-  prepush_rubocop
-  prepush_eslint
-  prepush_jest
+  local result=0
+  prepush_rspec || result=1
+  prepush_rubocop || result=1
+  prepush_eslint || result=1
+  prepush_jest || result=1
+  return $result
 }
 
 function safepush() {
@@ -25,7 +27,7 @@ function safepush() {
       echo "There are uncommitted or unstaged changes. Please commit them before pushing."
       return 1
     else
-      git push
+      git push -o merge_request.create
     fi
   else
     echo "Prepush checks failed. Not pushing."
