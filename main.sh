@@ -10,6 +10,7 @@ source /Users/francoaccifonte/hcp/prepush/scripts/rubocop.sh
 source /Users/francoaccifonte/hcp/prepush/scripts/rspec.sh
 source /Users/francoaccifonte/hcp/prepush/scripts/eslint.sh
 source /Users/francoaccifonte/hcp/prepush/scripts/jest.sh
+source /Users/francoaccifonte/hcp/prepush/scripts/packwerk.sh
 
 function prepush() {
   local result=0
@@ -17,6 +18,7 @@ function prepush() {
   prepush_rubocop || result=1
   prepush_eslint || result=1
   prepush_jest || result=1
+  prepush_packwerk || result=1
   return $result
 }
 
