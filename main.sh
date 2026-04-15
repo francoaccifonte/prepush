@@ -12,13 +12,53 @@ source /Users/francoaccifonte/hcp/prepush/scripts/eslint.sh
 source /Users/francoaccifonte/hcp/prepush/scripts/jest.sh
 source /Users/francoaccifonte/hcp/prepush/scripts/packwerk.sh
 
+PREPUSH_LOG_DIR="/tmp/prepush_logs"
+
+function run_parallel_step() {
+  local name=$1
+  shift
+  local logfile="${PREPUSH_LOG_DIR}/${name}.log"
+  {
+    echo "commit: $(git rev-parse HEAD)"
+    echo "branch: $(git rev-parse --abbrev-ref HEAD)"
+    echo "timestamp: $(date '+%Y-%m-%d %H:%M:%S')"
+    echo "---"
+    "$@" 2>&1
+  } > "$logfile"
+  local exit_code=$?
+  if [ $exit_code -ne 0 ]; then
+    echo "=== $name FAILED (log: $logfile) ==="
+    cat "$logfile"
+    echo "=== end $name ==="
+  else
+    echo "=== $name passed ==="
+  fi
+  return $exit_code
+}
+
 function prepush() {
   local result=0
-  prepush_rspec || result=1
+
+  # Clean up previous logs and recreate dir
+  rm -rf "$PREPUSH_LOG_DIR"
+  mkdir -p "$PREPUSH_LOG_DIR"
+
+  # Run file-modifying steps first (auto-fix)
   prepush_rubocop || result=1
   prepush_eslint || result=1
-  prepush_jest || result=1
-  prepush_packwerk || result=1
+
+  # Run read-only steps in parallel
+  run_parallel_step rspec prepush_rspec &
+  local rspec_pid=$!
+  run_parallel_step packwerk prepush_packwerk &
+  local packwerk_pid=$!
+  run_parallel_step jest prepush_jest &
+  local jest_pid=$!
+
+  wait $rspec_pid || result=1
+  wait $packwerk_pid || result=1
+  wait $jest_pid || result=1
+
   return $result
 }
 
