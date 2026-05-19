@@ -27,9 +27,17 @@ function run_parallel_step() {
   } > "$logfile"
   local exit_code=$?
   if [ $exit_code -ne 0 ]; then
-    echo "=== $name FAILED (log: $logfile) ==="
-    cat "$logfile"
-    echo "=== end $name ==="
+    echo "=== $name FAILED ==="
+    echo "full log: $logfile"
+    local total_lines=$(wc -l < "$logfile" | tr -d ' ')
+    if [ "$total_lines" -le 100 ]; then
+      cat "$logfile"
+    else
+      head -n 50 "$logfile"
+      echo "... ($((total_lines - 100)) lines truncated — see $logfile) ..."
+      tail -n 50 "$logfile"
+    fi
+    echo "=== end $name (full log: $logfile) ==="
   else
     echo "=== $name passed ==="
   fi
